@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0A0A0A;
+  --bg-card: #111111;
+  --border: #1E1E1E;
+  --text: #F0F0F0;
+  --text-dim: #666666;
+
+  --accent: #00E5FF;
+  --accent-dim: #00E5FF12;
+
+  --pass: #00E5FF;
+  --pass-dim: #00E5FF12;
+  --warn: #F5A623;
+  --warn-dim: #F5A62315;
+  --fail: #FF4444;
+  --fail-dim: #FF444415;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+.probe-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.probe-card[data-status="pass"] { border-left: 3px solid var(--pass); }
+.probe-card[data-status="warn"] { border-left: 3px solid var(--warn); }
+.probe-card[data-status="fail"] { border-left: 3px solid var(--fail); }
+
+.probe-card summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.probe-card summary::-webkit-details-marker { display: none; }
+.probe-card[open] summary { border-bottom: 1px solid var(--border); }
+.probe-card .card-body { padding: 20px; }

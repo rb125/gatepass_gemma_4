@@ -1,0 +1,11 @@
+.env
+WRITEUP.md
+SESSION_LOG.md
+backend/__pycache__
+frontend/node_modules/
+GATEPASS_GEMMA_FRONTEND_SPEC.md
+gatepass-architecture.md
+gatepass_arxiv.tex
+papers/
+modal_inference/__pycache__
+frontend/.next/
