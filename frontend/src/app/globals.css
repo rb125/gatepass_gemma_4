@@ -1,49 +1,138 @@
 @import "tailwindcss";
 
+@theme {
+  --color-bg: #050608;
+  --color-surface: #0E1116;
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-text: #FFFFFF;
+  --color-text-dim: #8E9196;
+  
+  --color-accent: #3B82F6;
+  --color-accent-dim: rgba(59, 130, 246, 0.1);
+  
+  --color-pass: #10B981;
+  --color-pass-glow: rgba(16, 185, 129, 0.15);
+  --color-warn: #F59E0B;
+  --color-warn-glow: rgba(245, 158, 11, 0.1);
+  --color-fail: #EF4444;
+  --color-fail-glow: rgba(239, 68, 68, 0.1);
+}
+
 :root {
-  --bg: #0A0A0A;
-  --bg-card: #111111;
-  --border: #1E1E1E;
-  --text: #F0F0F0;
-  --text-dim: #666666;
+  --bg: #050608;
+  --surface: #0E1116;
+  --border: rgba(255, 255, 255, 0.06);
+  --text: #FFFFFF;
+  --text-dim: #8E9196;
 
-  --accent: #00E5FF;
-  --accent-dim: #00E5FF12;
-
-  --pass: #00E5FF;
-  --pass-dim: #00E5FF12;
-  --warn: #F5A623;
-  --warn-dim: #F5A62315;
-  --fail: #FF4444;
-  --fail-dim: #FF444415;
+  --accent: #3B82F6;
+  --pass: #10B981;
+  --warn: #F59E0B;
+  --fail: #EF4444;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
+  letter-spacing: -0.01em;
+  background-image: 
+    radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.08), transparent 70%),
+    radial-gradient(circle at 0% 0%, #050608, transparent 100%);
+  background-attachment: fixed;
 }
 
-.probe-card {
-  background: var(--bg-card);
+/* Clinical Glassmorphism */
+.glass {
+  background: rgba(14, 17, 22, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
 }
-.probe-card[data-status="pass"] { border-left: 3px solid var(--pass); }
-.probe-card[data-status="warn"] { border-left: 3px solid var(--warn); }
-.probe-card[data-status="fail"] { border-left: 3px solid var(--fail); }
 
-.probe-card summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.glass-hover:hover {
+  background: rgba(14, 17, 22, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.probe-card summary::-webkit-details-marker { display: none; }
-.probe-card[open] summary { border-bottom: 1px solid var(--border); }
-.probe-card .card-body { padding: 20px; }
+
+/* Precision Containers */
+.probe-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.probe-card:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.probe-card[data-status="pass"] { border-left: 2px solid var(--pass); }
+.probe-card[data-status="warn"] { border-left: 2px solid var(--warn); }
+.probe-card[data-status="fail"] { border-left: 2px solid var(--fail); }
+
+/* Typography */
+.mono {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9em;
+  letter-spacing: -0.02em;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #FFFFFF 0%, #8E9196 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Precision Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* Data Aura */
+@keyframes data-pulse {
+  0% { opacity: 0.1; transform: scale(1); }
+  50% { opacity: 0.2; transform: scale(1.02); }
+  100% { opacity: 0.1; transform: scale(1); }
+}
+
+.aura-accent {
+  filter: blur(60px);
+  background: radial-gradient(circle, var(--accent), transparent 70%);
+  animation: data-pulse 10s infinite ease-in-out;
+}
+
+.btn-primary {
+  background: #FFFFFF;
+  color: #000000;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #F3F4F6;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.6rem 1.2rem;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+}
