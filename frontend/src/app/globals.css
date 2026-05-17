@@ -1,138 +1,124 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #050608;
-  --color-surface: #0E1116;
-  --color-border: rgba(255, 255, 255, 0.06);
-  --color-text: #FFFFFF;
-  --color-text-dim: #8E9196;
+  --color-bg: #121212;
+  --color-surface: #1E1E1E;
+  --color-surface-high: #2C2C2C;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-text: #E8EAED;
+  --color-text-dim: #9AA0A6;
   
-  --color-accent: #3B82F6;
-  --color-accent-dim: rgba(59, 130, 246, 0.1);
+  --color-accent: #8AB4F8;
+  --color-accent-dim: rgba(138, 180, 248, 0.12);
   
-  --color-pass: #10B981;
-  --color-pass-glow: rgba(16, 185, 129, 0.15);
-  --color-warn: #F59E0B;
-  --color-warn-glow: rgba(245, 158, 11, 0.1);
-  --color-fail: #EF4444;
-  --color-fail-glow: rgba(239, 68, 68, 0.1);
+  --color-pass: #81C995;
+  --color-pass-glow: rgba(129, 201, 149, 0.12);
+  --color-warn: #FDD663;
+  --color-warn-glow: rgba(253, 214, 99, 0.1);
+  --color-fail: #F28B82;
+  --color-fail-glow: rgba(242, 139, 130, 0.1);
+
+  --color-google-blue: #8AB4F8;
+  --color-google-red: #F28B82;
+  --color-google-yellow: #FDD663;
+  --color-google-green: #81C995;
 }
 
 :root {
-  --bg: #050608;
-  --surface: #0E1116;
-  --border: rgba(255, 255, 255, 0.06);
-  --text: #FFFFFF;
-  --text-dim: #8E9196;
+  --bg: #121212;
+  --surface: #1E1E1E;
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #E8EAED;
+  --text-dim: #9AA0A6;
 
-  --accent: #3B82F6;
-  --pass: #10B981;
-  --warn: #F59E0B;
-  --fail: #EF4444;
+  --accent: #8AB4F8;
+  --pass: #81C995;
+  --warn: #FDD663;
+  --fail: #F28B82;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  letter-spacing: -0.01em;
-  background-image: 
-    radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.08), transparent 70%),
-    radial-gradient(circle at 0% 0%, #050608, transparent 100%);
-  background-attachment: fixed;
 }
 
-/* Clinical Glassmorphism */
+/* Material elevation surfaces */
 .glass {
-  background: rgba(14, 17, 22, 0.4);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.2);
 }
 
 .glass-hover:hover {
-  background: rgba(14, 17, 22, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--surface-high);
+  border-color: rgba(255, 255, 255, 0.16);
+  transition: all 0.2s ease;
 }
 
-/* Precision Containers */
+/* Probe cards */
 .probe-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: all 0.3s ease;
+  border-radius: 12px;
+  transition: all 0.2s ease;
 }
 
 .probe-card:hover {
-  border-color: rgba(59, 130, 246, 0.4);
+  border-color: rgba(138, 180, 248, 0.3);
 }
 
-.probe-card[data-status="pass"] { border-left: 2px solid var(--pass); }
-.probe-card[data-status="warn"] { border-left: 2px solid var(--warn); }
-.probe-card[data-status="fail"] { border-left: 2px solid var(--fail); }
+.probe-card[data-status="pass"] { border-left: 3px solid var(--pass); }
+.probe-card[data-status="warn"] { border-left: 3px solid var(--warn); }
+.probe-card[data-status="fail"] { border-left: 3px solid var(--fail); }
 
 /* Typography */
 .mono {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.9em;
-  letter-spacing: -0.02em;
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #FFFFFF 0%, #8E9196 100%);
+  background: linear-gradient(135deg, #8AB4F8, #81C995);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Precision Scrollbar */
-::-webkit-scrollbar { width: 4px; }
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
 
-/* Data Aura */
-@keyframes data-pulse {
-  0% { opacity: 0.1; transform: scale(1); }
-  50% { opacity: 0.2; transform: scale(1.02); }
-  100% { opacity: 0.1; transform: scale(1); }
-}
-
-.aura-accent {
-  filter: blur(60px);
-  background: radial-gradient(circle, var(--accent), transparent 70%);
-  animation: data-pulse 10s infinite ease-in-out;
-}
-
+/* Buttons — Google Material style */
 .btn-primary {
-  background: #FFFFFF;
-  color: #000000;
-  padding: 0.6rem 1.2rem;
-  font-weight: 600;
-  border-radius: 6px;
+  background: #8AB4F8;
+  color: #202124;
+  padding: 0.5rem 1.5rem;
+  font-weight: 500;
+  border-radius: 20px;
   transition: all 0.2s;
   font-size: 0.875rem;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #F3F4F6;
-  transform: translateY(-1px);
+  background: #AECBFA;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
 
 .btn-secondary {
   background: transparent;
   border: 1px solid var(--border);
-  color: var(--text);
-  padding: 0.6rem 1.2rem;
+  color: var(--accent);
+  padding: 0.5rem 1.5rem;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: 20px;
   transition: all 0.2s;
   font-size: 0.875rem;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(138, 180, 248, 0.08);
 }

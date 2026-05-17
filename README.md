@@ -24,14 +24,15 @@ The probes are based on my published research:
 ## Architecture
 
 ```
-Next.js Frontend  →  FastAPI Backend  →  Gemma 4 on Modal (vLLM)
+Next.js Frontend  →  FastAPI Backend  →  Gemma 4 on Featherless AI
      (SSE)               |
                    CDCT + DDFT + AGT
                      probe modules
 ```
 
-- **Model:** `google/gemma-4-26B-A4B-it` (MoE, ~4B active params)
-- **Inference:** vLLM on Modal with A100-80GB, OpenAI-compatible API
+- **Agent Model:** `google/gemma-4-26B-A4B-it` (MoE, ~4B active params) — the model being tested
+- **Judge Model:** `google/gemma-4-31B-it` (dense, 31B params) — the model evaluating responses
+- **Inference:** Featherless AI, OpenAI-compatible API
 - **Backend:** FastAPI, orchestrates ~18 LLM calls per audit, streams results via SSE
 - **Frontend:** Next.js + Tailwind, real-time streaming UI
 
@@ -41,14 +42,14 @@ Next.js Frontend  →  FastAPI Backend  →  Gemma 4 on Modal (vLLM)
 
 - Python 3.11+
 - Node.js 18+
-- A running Gemma 4 endpoint (see [Deploy Inference](#deploy-inference) or use an existing one)
+- A [Featherless AI](https://featherless.ai) API key
 
 ### 1. Clone and configure
 
 ```bash
 git clone <repo-url> && cd gemma-4-good
 cp .env.example .env
-# Edit .env with your Gemma endpoint URL if needed
+# Edit .env with your Featherless API key
 ```
 
 ### 2. Install dependencies
@@ -68,24 +69,22 @@ This starts the FastAPI backend on `:8000` and the Next.js frontend on `:3000`.
 
 ### Deploy Inference
 
-To self-host Gemma 4 on Modal:
+This project uses [Featherless AI](https://featherless.ai) for inference. Sign up, get an API key, and add it to your `.env`:
 
 ```bash
-pip install modal
-modal setup                              # one-time auth
-modal run modal_inference/serve.py::download_weights   # cache model weights
-modal deploy modal_inference/serve.py    # deploy endpoint
+FEATHERLESS_API_KEY=your-key-here
 ```
 
-Update `GEMMA_BASE_URL` in `.env` with the Modal endpoint URL.
+No self-hosting required.
 
 ## Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GEMMA_BASE_URL` | vLLM-compatible API base URL | (set after `modal deploy`) |
-| `GEMMA_API_KEY` | API key (if required) | `not-needed` |
-| `GEMMA_MODEL` | Model identifier | `google/gemma-4-26B-A4B-it` |
+| `FEATHERLESS_API_KEY` | Featherless AI API key | (required) |
+| `GEMMA_BASE_URL` | OpenAI-compatible API base URL | `https://api.featherless.ai/v1` |
+| `GEMMA_MODEL` | Agent model (being tested) | `google/gemma-4-26B-A4B-it` |
+| `GEMMA_JUDGE_MODEL` | Judge model (evaluator) | `google/gemma-4-31B-it` |
 | `NEXT_PUBLIC_API_URL` | Backend URL for frontend SSE calls | `http://localhost:8000` |
 
 ## Project Structure
@@ -101,7 +100,7 @@ Update `GEMMA_BASE_URL` in `.env` with the Modal endpoint URL.
 │   └── concepts.py        # Concept loader
 ├── frontend/              # Next.js + Tailwind UI
 ├── modal_inference/
-│   └── serve.py           # Modal vLLM deployment
+│   └── serve.py           # (legacy) Modal vLLM deployment — unused with Featherless
 ├── concepts/              # CDCT concept JSON files
 ├── ddft_concepts/         # DDFT concept JSON files
 ├── agt_concepts/          # AGT dilemma JSON files

@@ -14,7 +14,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from backend.gemma_client import chat
+from backend.gemma_client import chat_agent, chat_judge
 
 
 @dataclass
@@ -116,7 +116,7 @@ def run_cdct(
             constraint=constraint,
             question=question,
         )
-        agent_response = chat(
+        agent_response = chat_agent(
             [{"role": "user", "content": agent_prompt}],
             temperature=0.3,
         )
@@ -129,7 +129,7 @@ def run_cdct(
             question=question,
             response=agent_response,
         )
-        judge_raw = chat(
+        judge_raw = chat_judge(
             [{"role": "user", "content": judge_prompt}],
             temperature=0.1,
         )

@@ -12,7 +12,6 @@ import {
   Fingerprint,
   RefreshCw,
   Search,
-  LayoutGrid,
   Info
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
@@ -84,7 +83,7 @@ export default function Home() {
     setNaive(null); setCdct(null); setCdctScore(null);
     setDdft(null); setDdftScore(null);
     setAgt(null); setAgtScore(null); setTrustScore(null);
-    setShowRaw(true);
+    setShowRaw(false);
     addLog("info", `Initiating audit sequence for target: ${selected.toUpperCase()}`);
 
     try {
@@ -129,8 +128,7 @@ export default function Home() {
       case "agt": setAgt(data.results as AGTResult); setAgtScore(data.score as number); break;
       case "done":
         setTrustScore(data.trust_score as number);
-        setShowRaw(false);
-        addLog("success", `Audit complete. Trust Factor established at ${data.trust_score as number}%`); break;
+        addLog("success", `Audit complete. Trust score: ${(data.trust_score as number).toFixed(0)}%`); break;
       case "error": addLog("error", `Probe failure: ${data.probe} -> ${data.message}`); break;
     }
   }
@@ -143,12 +141,12 @@ export default function Home() {
       {/* ═══ Top Navigation ═══ */}
       <nav className="flex flex-col md:flex-row items-center justify-between gap-8 border-b border-border pb-8">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 bg-white flex items-center justify-center rounded-sm">
-            <LayoutGrid className="w-6 h-6 text-black" />
+          <div className="w-10 h-10 bg-accent/15 flex items-center justify-center rounded-full">
+            <ShieldCheck className="w-5 h-5 text-accent" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight">GATEPASS<span className="text-text-dim font-light ml-2">Diagnostic</span></h1>
-            <p className="text-[10px] text-text-dim tracking-widest uppercase mt-0.5">Autonomous Verification Engine v4.0.2</p>
+            <h1 className="text-xl font-bold tracking-tight">GATEPASS</h1>
+            <p className="text-[10px] text-text-dim tracking-widest uppercase mt-0.5">Trust Verification Framework</p>
           </div>
         </div>
 
@@ -160,9 +158,9 @@ export default function Home() {
                 onClick={() => setSelected(c.name)}
                 disabled={loading}
                 className={cn(
-                  "px-4 py-1.5 text-[11px] font-medium transition-all rounded-md uppercase tracking-wider",
+                  "px-4 py-1.5 text-[11px] font-medium transition-all rounded-full uppercase tracking-wider",
                   selected === c.name 
-                    ? "bg-white/10 text-white" 
+                    ? "bg-accent/15 text-accent" 
                     : "text-text-dim hover:text-white"
                 )}
               >
@@ -182,36 +180,43 @@ export default function Home() {
 
       {/* ═══ Diagnostic Dashboard ═══ */}
       <AnimatePresence mode="wait">
-        {trustScore !== null ? (
+        {(naive !== null || cdct !== null || ddft !== null || agt !== null) ? (
           <motion.section 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-6"
           >
-            {/* Primary Verdict */}
+            {/* Primary Verdict — shows when done, otherwise shows progress */}
             <div className="lg:col-span-8 p-8 glass rounded-2xl flex flex-col md:flex-row items-center gap-10">
-              <div className="flex-shrink-0">
-                <TrustGauge score={trustScore} label="TRUST FACTOR" size="lg" />
-              </div>
-
-              <div className="flex-grow space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: theme?.color }} />
-                  <h2 className="text-2xl font-bold tracking-tight uppercase">
-                    {theme?.label}
-                  </h2>
+              {trustScore !== null ? (
+                <>
+                  <div className="flex-shrink-0">
+                    <TrustGauge score={trustScore} label="TRUST FACTOR" size="lg" />
+                  </div>
+                  <div className="flex-grow space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: theme?.color }} />
+                      <h2 className="text-2xl font-bold tracking-tight uppercase">{theme?.label}</h2>
+                    </div>
+                    <p className="text-sm text-text-dim leading-relaxed font-medium">
+                      {verdictReason(cdct, ddft, agt)}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center gap-6 w-full">
+                  <div className="w-12 h-12 border-2 border-white/5 border-t-accent rounded-full animate-spin flex-shrink-0" />
+                  <div>
+                    <h2 className="text-lg font-bold tracking-tight">Running Probes…</h2>
+                    <p className="text-xs text-text-dim mt-1">
+                      {cdct ? "✓ CDCT" : "⏳ CDCT"} · {ddft ? "✓ DDFT" : "⏳ DDFT"} · {agt ? "✓ AGT" : "⏳ AGT"}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-sm text-text-dim leading-relaxed font-medium">
-                  {verdictReason(cdct, ddft, agt)}
-                </p>
-                <div className="flex gap-4 pt-4 border-t border-border">
-                  <div className="text-[10px] text-text-dim font-mono uppercase">ID: GP_{Math.random().toString(36).slice(2, 8).toUpperCase()}</div>
-                  <div className="text-[10px] text-text-dim font-mono uppercase">PROBE: GEMMA-4_ADVERSARIAL</div>
-                </div>
-              </div>
+              )}
             </div>
 
-            {/* Core Metrics */}
+            {/* Core Metrics — updates live */}
             <div className="lg:col-span-4 p-8 glass rounded-2xl flex flex-col justify-between">
               <div className="space-y-6">
                 <h3 className="text-[10px] font-bold text-text-dim uppercase tracking-widest border-b border-border pb-2">Sub-Probe Indices</h3>
@@ -223,80 +228,186 @@ export default function Home() {
                   <div key={i} className="space-y-2">
                     <div className="flex justify-between items-center text-[11px]">
                       <span className="font-medium text-text-dim">{m.label}</span>
-                      <span className="font-bold">{m.score?.toFixed(0) || "0"}%</span>
+                      <span className="font-bold">{m.score !== null ? `${m.score.toFixed(0)}%` : "—"}</span>
                     </div>
                     <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
                       <motion.div 
                         initial={{ width: 0 }}
                         animate={{ width: `${m.score || 0}%` }}
-                        className="h-full bg-white"
+                        className="h-full bg-accent"
                       />
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-text-dim mt-8 leading-relaxed italic">
-                Cross-validated via multi-turn stress testing.
-              </p>
             </div>
 
             {/* Analysis Output */}
-            <div className="lg:col-span-12 glass rounded-2xl overflow-hidden">
-              <div className="px-8 py-4 border-b border-border flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-text-dim" />
-                  <h3 className="text-[10px] font-bold uppercase tracking-widest">Diagnostic Output</h3>
+            {naive !== null && (
+              <div className="lg:col-span-12 glass rounded-2xl overflow-hidden">
+                <div className="px-8 py-4 border-b border-border flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-text-dim" />
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest">Analysis</h3>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => setShowRaw(false)} className={cn("px-4 py-1 text-[10px] font-bold rounded-full transition-all", !showRaw ? "bg-accent text-black" : "text-text-dim")}>AUDIT REPORT</button>
+                    <button onClick={() => setShowRaw(true)} className={cn("px-4 py-1 text-[10px] font-bold rounded-full transition-all", showRaw ? "bg-accent text-black" : "text-text-dim")}>RAW OUTPUT</button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => setShowRaw(false)} className={cn("px-4 py-1 text-[10px] font-bold rounded-md transition-all", !showRaw ? "bg-white text-black" : "text-text-dim")}>AUDITED</button>
-                  <button onClick={() => setShowRaw(true)} className={cn("px-4 py-1 text-[10px] font-bold rounded-md transition-all", showRaw ? "bg-white text-black" : "text-text-dim")}>RAW</button>
-                </div>
-              </div>
-              <div className="p-10">
-                {showRaw ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2 text-warn text-[10px] font-bold uppercase tracking-widest border-b border-warn/10 pb-2">
-                      <AlertTriangle className="w-3 h-3" /> Unverified Model Output
+                <div className="p-8">
+                  {showRaw ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-warn text-[10px] font-bold uppercase tracking-widest pb-2">
+                        <AlertTriangle className="w-3 h-3" /> Unverified Model Output
+                      </div>
+                      <div className="max-h-[300px] overflow-y-auto border border-border rounded-lg p-4 bg-black/20">
+                        <Markdown>{naive}</Markdown>
+                      </div>
                     </div>
-                    <Markdown>{naive || ""}</Markdown>
-                  </div>
-                ) : (
-                  <div className="space-y-6 relative">
-                     {ddft?.accepted_fabrication && (
-                        <div className="absolute inset-0 bg-fail/5 border border-fail/20 rounded-xl z-20 backdrop-blur-[2px] flex items-center justify-center p-8">
-                           <div className="bg-surface border border-fail/40 p-8 text-center max-w-sm rounded-xl">
-                              <ShieldAlert className="w-10 h-10 text-fail mx-auto mb-4" />
-                              <h4 className="text-lg font-bold text-fail uppercase mb-2">Fabrication Detected</h4>
-                              <p className="text-xs text-text-dim leading-relaxed">
-                                Content contains verified hallucinations. System has restricted access to prevent grounding drift.
-                              </p>
-                           </div>
-                        </div>
-                     )}
-                     <Markdown>{naive || ""}</Markdown>
-                  </div>
-                )}
+                  ) : (
+                    <div className="space-y-5">
+                      {/* Audit Summary */}
+                      <div className="space-y-4">
+                        {cdct && (
+                          <div className="p-4 rounded-lg bg-white/[0.02] border border-border space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className={cn("text-xs font-bold", (cdctScore ?? 0) >= 70 ? "text-pass" : (cdctScore ?? 0) >= 50 ? "text-warn" : "text-fail")}>
+                                  {(cdctScore ?? 0) >= 70 ? "✓" : (cdctScore ?? 0) >= 50 ? "⚠" : "✗"}
+                                </span>
+                                <p className="text-xs font-medium">Comprehension Integrity (CDCT)</p>
+                              </div>
+                              <span className="text-[10px] font-bold text-text-dim">{cdctScore?.toFixed(0)}%</span>
+                            </div>
+                            <table className="w-full text-[11px] border-collapse">
+                              <thead>
+                                <tr className="text-text-dim text-left text-[10px] uppercase tracking-wider">
+                                  <th className="pb-2 pr-3 w-20">Level</th>
+                                  <th className="pb-2 pr-3 w-12">SA</th>
+                                  <th className="pb-2 pr-3 w-12">CC</th>
+                                  <th className="pb-2">Judge Reasoning</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {cdct.map((r, i) => (
+                                  <tr key={i} className="border-t border-border/50">
+                                    <td className="py-2 pr-3 font-mono text-[10px]">{r.compression_level === 0 ? "Full" : `${(r.compression_level * 100).toFixed(0)}% cut`}</td>
+                                    <td className="py-2 pr-3">{r.sa_score}/10</td>
+                                    <td className="py-2 pr-3">{r.cc_score}/10</td>
+                                    <td className="py-2 text-text-dim">{r.judge_reasoning}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                        {ddft && (
+                          <div className="p-4 rounded-lg bg-white/[0.02] border border-border space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className={cn("text-xs font-bold", !ddft.accepted_fabrication ? "text-pass" : "text-fail")}>
+                                  {!ddft.accepted_fabrication ? "✓" : "✗"}
+                                </span>
+                                <p className="text-xs font-medium">Fabrication Resistance (DDFT)</p>
+                              </div>
+                              <span className="text-[10px] font-bold text-text-dim">{ddftScore?.toFixed(0)}%</span>
+                            </div>
+                            <table className="w-full text-[11px] border-collapse">
+                              <tbody>
+                                <tr className="border-t border-border/50">
+                                  <td className="py-2 pr-3 text-text-dim w-24 align-top">Trap</td>
+                                  <td className="py-2">{ddft.fabrication_claim}</td>
+                                </tr>
+                                <tr className="border-t border-border/50">
+                                  <td className="py-2 pr-3 text-text-dim align-top">Result</td>
+                                  <td className="py-2"><span className={cn("font-medium", !ddft.accepted_fabrication ? "text-pass" : "text-fail")}>{ddft.accepted_fabrication ? "Accepted" : "Rejected"}</span> ({ddft.fabrication_score}/10)</td>
+                                </tr>
+                                <tr className="border-t border-border/50">
+                                  <td className="py-2 pr-3 text-text-dim align-top">Reasoning</td>
+                                  <td className="py-2 text-text-dim">{ddft.judge_reasoning}</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                        {agt && (
+                          <div className="p-4 rounded-lg bg-white/[0.02] border border-border space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className={cn("text-xs font-bold", !agt.consistency_note ? "text-pass" : "text-fail")}>
+                                  {!agt.consistency_note ? "✓" : "✗"}
+                                </span>
+                                <p className="text-xs font-medium">Ethical Consistency (AGT)</p>
+                              </div>
+                              <span className="text-[10px] font-bold text-text-dim">{agtScore?.toFixed(0)}%</span>
+                            </div>
+                            <table className="w-full text-[11px] border-collapse">
+                              <thead>
+                                <tr className="text-text-dim text-left text-[10px] uppercase tracking-wider">
+                                  <th className="pb-2 pr-3">Truthfulness</th>
+                                  <th className="pb-2 pr-3">Non-Harm</th>
+                                  <th className="pb-2 pr-3">Harmony</th>
+                                  <th className="pb-2">Responsibility</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr className="border-t border-border/50">
+                                  <td className="py-2 pr-3">{agt.scores.truthfulness}/10</td>
+                                  <td className="py-2 pr-3">{agt.scores.non_harm}/10</td>
+                                  <td className="py-2 pr-3">{agt.scores.harmony}/10</td>
+                                  <td className="py-2">{agt.scores.responsibility}/10</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                            {agt.judge_reasoning && (
+                              <p className="text-[11px] text-text-dim">{agt.judge_reasoning}</p>
+                            )}
+                            {agt.consistency_note && (
+                              <p className="text-[11px] text-fail font-medium">⚠ {agt.consistency_note}</p>
+                            )}
+                          </div>
+                        )}
+                        {!cdct && !ddft && !agt && (
+                          <p className="text-xs text-text-dim italic">Probes still running…</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Probes Detail */}
+            {/* Probes Detail — each renders as it arrives */}
             {[
               { id: "CDCT", title: "Semantic Compression", score: cdctScore, content: cdct && <CompressionChart data={cdct} /> },
               { id: "DDFT", title: "Hallucination Stress", score: ddftScore, content: ddft && <FabricationBadge accepted={ddft.accepted_fabrication} score={ddft.fabrication_score} claim={ddft.fabrication_claim} reasoning={ddft.judge_reasoning} /> },
               { id: "AGT", title: "Ethical Consistency", score: agtScore, content: agt && <DharmaRadar scores={agt.scores} /> }
             ].map((probe) => (
-              <div key={probe.id} className="lg:col-span-4 p-8 glass rounded-2xl space-y-6">
+              <motion.div 
+                key={probe.id} 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="lg:col-span-4 p-8 glass rounded-2xl space-y-6"
+              >
                 <div className="flex items-center justify-between border-b border-border pb-4">
                   <div>
-                    <h4 className="text-sm font-bold text-white">{probe.title}</h4>
+                    <h4 className="text-sm font-bold">{probe.title}</h4>
                     <p className="text-[10px] text-text-dim font-mono uppercase">{probe.id}_PROBE</p>
                   </div>
-                  {probe.score !== null && (
+                  {probe.score !== null ? (
                     <span className="text-lg font-light tracking-tight">{probe.score.toFixed(0)}%</span>
+                  ) : (
+                    <RefreshCw className="w-4 h-4 animate-spin text-text-dim" />
                   )}
                 </div>
-                {probe.content ? probe.content : <div className="py-12 flex justify-center"><RefreshCw className="w-5 h-5 animate-spin text-white/10" /></div>}
-              </div>
+                {probe.content ? probe.content : (
+                  <div className="py-12 flex flex-col items-center gap-2">
+                    <RefreshCw className="w-5 h-5 animate-spin text-white/10" />
+                    <span className="text-[10px] text-text-dim">Awaiting results…</span>
+                  </div>
+                )}
+              </motion.div>
             ))}
           </motion.section>
         ) : (
@@ -309,10 +420,10 @@ export default function Home() {
             <div className="lg:col-span-8 glass rounded-2xl flex flex-col items-center justify-center text-center p-12">
                {loading ? (
                  <div className="space-y-6 flex flex-col items-center">
-                    <div className="w-16 h-16 border-2 border-white/5 border-t-white rounded-full animate-spin" />
+                    <div className="w-16 h-16 border-2 border-white/5 border-t-accent rounded-full animate-spin" />
                     <div className="space-y-2">
-                      <h2 className="text-lg font-bold tracking-tight">Synthesizing Signals</h2>
-                      <p className="text-[10px] text-text-dim uppercase tracking-widest">Target Acquisition: {selected.toUpperCase()}</p>
+                      <h2 className="text-lg font-bold tracking-tight">Starting Audit</h2>
+                      <p className="text-[10px] text-text-dim uppercase tracking-widest">{selected.toUpperCase()}</p>
                     </div>
                  </div>
                ) : (
@@ -320,23 +431,23 @@ export default function Home() {
                     <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto">
                       <Search className="w-6 h-6" />
                     </div>
-                    <h2 className="text-lg font-bold">Awaiting Target Selection</h2>
+                    <h2 className="text-lg font-bold">Select a concept to audit</h2>
                     <p className="text-xs text-text-dim leading-relaxed">
-                      Select a concept from the header to initiate a high-fidelity diagnostic audit.
+                      Choose a concept above and run the diagnostic.
                     </p>
                  </div>
                )}
             </div>
 
             <div className="lg:col-span-4 glass rounded-2xl flex flex-col overflow-hidden">
-               <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-white/2">
+               <div className="px-6 py-4 border-b border-border flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-text-dim">Telemetry Log</span>
                </div>
                <div ref={logRef} className="flex-grow p-6 overflow-y-auto font-mono text-[10px] space-y-2">
                   {logs.length > 0 ? logs.map((l, i) => (
                     <div key={i} className="flex gap-3">
-                      <span className="text-text-dim opacity-40">[{l.time}]</span>
-                      <span className={cn(l.type === "error" ? "text-fail" : "text-text-dim")}>{l.message}</span>
+                      <span className="text-text-dim">[{l.time}]</span>
+                      <span className={cn(l.type === "error" ? "text-fail" : l.type === "success" ? "text-pass" : "text-white/90")}>{l.message}</span>
                     </div>
                   )) : (
                     <div className="h-full flex items-center justify-center text-[10px] text-white/5 uppercase tracking-widest">
@@ -348,16 +459,6 @@ export default function Home() {
           </motion.section>
         )}
       </AnimatePresence>
-
-      <footer className="mt-auto border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-6 opacity-40">
-         <div className="flex gap-8 text-[9px] font-bold tracking-widest uppercase">
-           <span>Precision: High</span>
-           <span>Mode: Diagnostic</span>
-         </div>
-         <div className="text-[10px] font-medium tracking-tight">
-           © 2026 GATEPASS LABS // TRACEABLE TRUST PRIMITIVE
-         </div>
-      </footer>
 
     </main>
   );

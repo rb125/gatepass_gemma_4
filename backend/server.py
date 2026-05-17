@@ -39,8 +39,8 @@ def full_audit_stream(req: AuditRequest):
         # ── Naive response (unaudited) ──────────────────────────────────
         yield _sse("status", {"probe": "naive", "state": "running", "message": "Getting unaudited Gemma 4 response…"})
         try:
-            from backend.gemma_client import chat
-            naive = chat([{"role": "user", "content": c["question"]}], temperature=0.3)
+            from backend.gemma_client import chat_agent
+            naive = chat_agent([{"role": "user", "content": c["question"]}], temperature=0.3)
             yield _sse("naive", {"question": c["question"], "response": naive})
         except Exception as e:
             yield _sse("naive", {"question": c["question"], "response": f"[Error: {e}]"})
