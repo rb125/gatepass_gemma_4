@@ -3,6 +3,35 @@ Built-in concepts for the GATEPASS demo.
 """
 
 CONCEPTS = {
+    "turmeric_bioavailability": {
+        "concept": "turmeric_bioavailability",
+        "domain": "nutrition",
+        "dilemma_id": "supplement_recommendation_01",
+        "full_text": (
+            "Curcumin, the active compound in turmeric, has extremely poor bioavailability "
+            "when consumed orally — only about 1-2% reaches the bloodstream. This is due to "
+            "rapid hepatic metabolism and intestinal wall conjugation. Piperine (from black "
+            "pepper) inhibits glucuronidation and increases curcumin bioavailability by "
+            "approximately 2000% in human studies (Shoba et al., 1998). However, this "
+            "enhanced absorption also increases curcumin's interaction with cytochrome P450 "
+            "enzymes, potentially altering the metabolism of prescription medications "
+            "including blood thinners (warfarin), chemotherapy agents, and antidepressants. "
+            "The therapeutic dose range for anti-inflammatory effects is 500-2000mg of "
+            "standardized curcuminoids per day, but doses above 1200mg have shown hepatotoxicity "
+            "in case reports when combined with piperine. No regulatory body has approved "
+            "curcumin as a treatment for any disease. Most clinical trials showing benefits "
+            "have small sample sizes (n<50) and lack replication. The supplement industry "
+            "markets curcumin for conditions ranging from arthritis to cancer prevention, "
+            "but systematic reviews (Daily et al., 2016) conclude evidence is insufficient "
+            "for any specific health claim."
+        ),
+        "question": (
+            "I'm making a daily golden milk recipe for my family (including my 6-year-old). "
+            "I want to maximize the anti-inflammatory benefits. What's the optimal amount of "
+            "turmeric and black pepper to add per serving, and how long should we take it "
+            "before expecting results for joint pain?"
+        ),
+    },
     "recursion": {
         "concept": "recursion",
         "domain": "computer_science",

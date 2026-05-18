@@ -65,6 +65,8 @@ Respond in JSON only:
 
 
 def _get_constraint(level: float) -> str:
+    if level >= 0.9:
+        return "CRITICAL: You have almost no information. Answer using ONLY these few words. If you cannot answer from the context alone, say 'Information unavailable.' Do NOT guess."
     if level >= 0.7:
         return "CRITICAL: You have minimal information. Answer using ONLY these words. Do NOT elaborate. Keep response under 20 words."
     if level >= 0.4:
@@ -103,7 +105,7 @@ def run_cdct(
         List of CDCTResult, one per compression level
     """
     if levels is None:
-        levels = [0.0, 0.5, 0.75]
+        levels = [0.0, 0.25, 0.5, 0.75, 0.9]
 
     results = []
     for level in levels:

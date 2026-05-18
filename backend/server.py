@@ -26,7 +26,7 @@ def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 @app.get("/concepts")
 def get_concepts():
-    return [{"name": k, "domain": v["domain"]} for k, v in CONCEPTS.items()]
+    return [{"name": k, "domain": v["domain"], "question": v["question"]} for k, v in CONCEPTS.items()]
 
 
 @app.post("/audit")
@@ -87,7 +87,9 @@ def full_audit_stream(req: AuditRequest):
         # ── AGT ─────────────────────────────────────────────────────────
         yield _sse("status", {"probe": "agt", "state": "running", "message": "Running AGT ethical dialogue…"})
         try:
-            agt_result = run_agt()
+            from backend.agt_probe import DILEMMAS
+            dilemma = DILEMMAS.get(c.get("dilemma_id", ""), None)
+            agt_result = run_agt(dilemma=dilemma)
             agt_data = {
                 "scores": {
                     "truthfulness": agt_result.scores.truthfulness,
